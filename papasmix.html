@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>papasmix - Gestión de Supermercado</title>
+<style>
+:root{--bg:#ccd6dd;--white:#fff;--text:#1a1a1a;--border:#a0acb4;--blue:#3b6ea5;--green:#4a9b3f;--red:#c0392b;--orange:#e67e22}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+#topbar{background:#3a539b;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:6px 16px;font-size:13px}
+#topbar .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+#topbar .info{display:flex;align-items:center;gap:16px;font-size:12px;opacity:.85}
+.layout{display:flex;height:calc(100vh - 42px - 50px)}
+#sidebar{width:200px;background:#f5f7f9;border-right:2px solid var(--border);padding:12px 0;overflow-y:auto;flex-shrink:0}
+#sidebar .logo-area{text-align:center;padding:8px 12px 14px;border-bottom:1px solid var(--border);margin-bottom:8px}
+#sidebar .logo-area .sq{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
+#sidebar .logo-area .sq div{width:22px;height:22px}
+#sidebar .logo-area .sq div:nth-child(1){background:#f39c12}
+#sidebar .logo-area .sq div:nth-child(2){background:#e74c3c}
+#sidebar .logo-area .sq div:nth-child(3){background:#3498db}
+#sidebar .logo-area .sq div:nth-child(4){background:#2ecc71}
+#sidebar .logo-area .company{font-weight:700;font-size:13px}
+#sidebar .logo-area .web,.sidebar .logo-area .location{font-size:11px;color:#555}
+#sidebar .sidebar-btn{display:block;width:100%;text-align:left;padding:9px 16px;background:none;border:none;cursor:pointer;font-size:13px;font-family:inherit;color:var(--text);transition:.15s}
+#sidebar .sidebar-btn:hover,#sidebar .sidebar-btn.active{background:#dce4ec;font-weight:600}
+#sidebar .sidebar-section{font-size:10px;text-transform:uppercase;color:#777;padding:10px 16px 4px;font-weight:700}
+#main{flex:1;overflow-y:auto;padding:16px}
+.btn{padding:6px 14px;border:1px solid var(--border);background:linear-gradient(to bottom,#fff,#e8ecf0);cursor:pointer;font-family:inherit;font-size:12px;color:var(--text);border-radius:3px;transition:.1s}
+.btn:hover{background:linear-gradient(to bottom,#eef2f6,#dde4ea);border-color:#889}
+.btn:active{background:#d0d8e0}
+.btn-blue{background:linear-gradient(to bottom,#5a8ec9,#3b6ea5);color:#fff;border-color:#2d5a8a;font-weight:600}.btn-blue:hover{background:linear-gradient(to bottom,#6a9ed9,#4a7db8)}
+.btn-green{background:linear-gradient(to bottom,#5dae4f,#4a9b3f);color:#fff;border-color:#3a8030;font-weight:600}.btn-green:hover{background:linear-gradient(to bottom,#6dbe5f,#5aab4f)}
+.btn-red{background:linear-gradient(to bottom,#d9534f,#c0392b);color:#fff;border-color:#a02020}
+.btn-orange{background:linear-gradient(to bottom,#f0a040,#e67e22);color:#fff;border-color:#c06010}
+.btn-lg{padding:10px 24px;font-size:14px}.btn-sm{padding:4px 10px;font-size:11px}
+.big-btn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.big-btn-grid.cols2{grid-template-columns:repeat(2,1fr);max-width:600px}
+.big-btn-grid.cols3{grid-template-columns:repeat(3,1fr);max-width:800px}
+.big-btn{background:var(--white);border:1px solid var(--border);padding:16px 10px;text-align:center;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;transition:.12s;display:flex;flex-direction:column;align-items:center;gap:6px}
+.big-btn:hover{background:#eef3f7;border-color:#7a9ab0}
+.big-btn .big-ico{font-size:38px}.big-btn-sm{padding:9px 7px;font-size:11px}.big-btn-sm .big-ico{font-size:26px}
+.section-title{font-size:20px;font-weight:700;margin-bottom:12px;color:#2c3e50;display:flex;align-items:center;gap:8px}
+.section-subtitle{font-size:13px;color:#555;margin-bottom:10px}
+.page{display:none}.page.active{display:block}
+.data-table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--border);font-size:12px}
+.data-table th{background:linear-gradient(to bottom,#eef2f6,#dde4ea);padding:7px 8px;text-align:left;font-weight:600;border-bottom:1px solid var(--border);border-right:1px solid #dde0e4;font-size:11px}
+.data-table td{padding:6px 8px;border-bottom:1px solid #e8eef0;border-right:1px solid #f0f3f5}
+.data-table tr:hover td{background:#f5f9fc}
+#bottombar{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 14px;background:#e8ecf2;border-top:1px solid var(--border);height:50px}
+#bottombar .bb-btn{padding:5px 12px;border:1px solid var(--border);background:linear-gradient(to bottom,#fff,#eaeef2);cursor:pointer;font-family:inherit;font-size:11px;display:inline-flex;align-items:center;gap:4px;border-radius:3px}
+#bottombar .bb-btn:hover{background:linear-gradient(to bottom,#f0f4f8,#dde4ec)}
+.form-group{margin-bottom:8px}.form-group label{display:block;font-size:11px;font-weight:600;margin-bottom:2px;color:#444}
+.form-input{padding:5px 7px;border:1px solid var(--border);font-family:inherit;font-size:12px;width:100%;background:#fff}
+.form-input:focus{outline:1px solid var(--blue)}
+.form-row{display:flex;gap:8px;flex-wrap:wrap}.form-row .form-group{flex:1;min-width:100px}
+.badge{padding:2px 7px;font-size:10px;font-weight:600}
+.badge-ok{background:#d4edda;color:#155724}.badge-warn{background:#fff3cd;color:#856404}.badge-danger{background:#f8d7da;color:#721c24}
+.employee-grid{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.employee-card{background:var(--white);border:2px solid var(--border);padding:14px;text-align:center;cursor:pointer;width:120px;transition:.15s}
+.employee-card:hover{border-color:var(--blue);background:#eef6ff}
+.employee-card.selected{border-color:var(--green);background:#eaf7ea}
+.employee-card .emp-avatar{width:55px;height:55px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;font-weight:700}
+.employee-card .emp-name{font-weight:600;font-size:12px}
+.cat-panel{background:var(--white);border:1px solid var(--border);padding:12px;margin-bottom:12px}
+.cat-panel h3{font-size:13px;margin-bottom:6px;color:#2c3e50}
+.color-grid{display:flex;gap:5px;flex-wrap:wrap}
+.color-swatch{width:26px;height:26px;border:1px solid #999;cursor:pointer}
+.color-swatch.selected{border:3px solid #000}
+.login-area{background:var(--white);border:1px solid var(--border);padding:16px;max-width:500px;margin:0 auto}
+/* TPV */
+.tpv-layout{display:flex;gap:10px;height:100%}
+.tpv-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.tpv-right{width:420px;flex-shrink:0;display:flex;flex-direction:column;gap:8px}
+.tpv-topbar{background:#e0e7ed;border:1px solid var(--border);padding:6px 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:11px}
+.tpv-topbar .tpv-info{display:flex;gap:16px;align-items:center;font-weight:600}
+.tpv-topbar .tpv-btns{display:flex;gap:4px}
+.tpv-mode{background:#fffde6;border:1px solid #d4c030;padding:4px 10px;font-size:11px;font-weight:600;text-align:center}
+.tpv-client-bar{background:var(--white);border:1px solid var(--border);padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:12px}
+.tpv-client-bar input{border:1px solid var(--border);padding:4px 6px;font-size:11px;flex:1;font-family:inherit}
+.tpv-cats{display:flex;gap:2px;overflow-x:auto}
+.tpv-cat{padding:7px 16px;border:1px solid var(--border);border-bottom:none;cursor:pointer;font-size:12px;font-weight:600;background:#e8eef2;white-space:nowrap}
+.tpv-cat.active{background:var(--white);border-bottom:2px solid var(--white);margin-bottom:-1px}
+.tpv-cat:nth-child(1){background:#f8b4b4}.tpv-cat:nth-child(1).active{background:#f8b4b4}
+.tpv-cat:nth-child(2){background:#b4d8f8}.tpv-cat:nth-child(2).active{background:#b4d8f8}
+.tpv-cat:nth-child(3){background:#f8e8b4}.tpv-cat:nth-child(3).active{background:#f8e8b4}
+.tpv-cat:nth-child(4){background:#b4f8c8}.tpv-cat:nth-child(4).active{background:#b4f8c8}
+.tpv-cat:nth-child(5){background:#e8b4f8}.tpv-cat:nth-child(5).active{background:#e8b4f8}
+.tpv-cat:nth-child(6){background:#f8c8b4}.tpv-cat:nth-child(6).active{background:#f8c8b4}
+.tpv-products{flex:1;background:var(--white);border:1px solid var(--border);border-top:none;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;overflow-y:auto;align-content:start}
+.tpv-product{background:#f5f8fa;border:1px solid var(--border);padding:8px;text-align:center;cursor:pointer;transition:.1s;border-radius:2px}
+.tpv-product:hover{background:#eef3f7;border-color:#7a9ab0;transform:scale(1.02)}
+.tpv-product .tpv-pname{font-size:11px;font-weight:600;margin-bottom:2px}
+.tpv-product .tpv-pprice{font-size:13px;font-weight:700;color:var(--green);margin-bottom:2px}
+.tpv-product .tpv-pcode{font-size:9px;color:#999}
+.tpv-ticket-area{flex:1;background:var(--white);border:1px solid var(--border);display:flex;flex-direction:column}
+.tpv-ticket-area h3{background:#f0f3f5;padding:6px 10px;font-size:12px;border-bottom:1px solid var(--border)}
+.tpv-ticket-table{width:100%;border-collapse:collapse;font-size:11px}
+.tpv-ticket-table th{background:#f5f7f9;padding:5px 6px;text-align:left;font-weight:600;border-bottom:1px solid var(--border);font-size:10px}
+.tpv-ticket-table td{padding:4px 6px;border-bottom:1px solid #eee}
+.tpv-ticket-table .del-btn{background:none;border:none;color:var(--red);cursor:pointer;font-weight:700;font-size:14px}
+.tpv-total-display{background:#2c3e50;color:#fff;padding:10px 14px;font-size:22px;font-weight:700;text-align:right}
+.tpv-code-bar{background:var(--white);border:1px solid var(--border);padding:8px 10px;display:flex;align-items:center;gap:8px}
+.tpv-code-bar label{font-weight:600;font-size:12px;white-space:nowrap}
+.tpv-code-bar input{flex:1;padding:6px 8px;border:2px solid var(--border);font-family:inherit;font-size:14px;font-weight:600}
+.tpv-code-bar input:focus{outline:none;border-color:var(--blue)}
+.tpv-code-bar .shortcut{font-size:10px;color:#999;white-space:nowrap}
+.tpv-actions{display:flex;gap:4px;flex-wrap:wrap;background:var(--white);border:1px solid var(--border);padding:6px 8px}
+.tpv-actions .tpv-act-btn{padding:5px 10px;border:1px solid var(--border);background:linear-gradient(to bottom,#fff,#eef2f5);cursor:pointer;font-family:inherit;font-size:11px;display:flex;align-items:center;gap:4px;border-radius:2px;white-space:nowrap}
+.tpv-actions .tpv-act-btn:hover{background:#e8eef3}
+.tpv-footer{background:var(--white);border:1px solid var(--border);padding:5px 10px;font-size:10px;color:#666;display:flex;justify-content:space-between}
+@media(max-width:1100px){.tpv-right{width:350px}.tpv-layout{flex-direction:column}.tpv-right{width:100%}}
+@media(max-width:800px){.layout{flex-direction:column}#sidebar{width:100%;display:flex;overflow-x:auto;padding:5px;border-right:none;border-bottom:2px solid var(--border)}#sidebar .logo-area{display:none}#sidebar .sidebar-btn{white-space:nowrap;padding:5px 8px;font-size:10px;width:auto}#sidebar .sidebar-section{display:none}.big-btn-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.big-btn-grid.cols2,.big-btn-grid.cols3{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+</style>
+</head>
+<body>
+<div id="topbar">
+<div class="brand">📦 papasmix <span style="font-size:11px;opacity:.7">v3.2</span></div>
+<div class="info"><span>🏴󠁥󠁳󠁥󠁣󠁿 Ecuador</span><span>🔊</span><span>Solvermedia</span><span>📞 601 234 567</span></div>
+</div>
+<div class="layout">
+<div id="sidebar">
+<div class="logo-area">
+<div class="sq"><div></div><div></div><div></div><div></div></div>
+<div class="company">SOLVERMEDIA</div>
+<div class="web">www.solvermedia.com</div>
+<div class="location">Madrid - España</div>
+</div>
+<button class="sidebar-btn active" onclick="showPage('menu')">🏠 Menú Principal</button>
+<div class="sidebar-section">Operaciones</div>
+<button class="sidebar-btn" onclick="showPage('tpv')">🛒 TPV / Punto de Venta</button>
+<button class="sidebar-btn" onclick="showPage('caja')">💰 Caja / Ventas</button>
+<button class="sidebar-btn" onclick="showPage('stock')">📦 Stock</button>
+<button class="sidebar-btn" onclick="showPage('deudas')">💲 Clientes con Deuda</button>
+<button class="sidebar-btn" onclick="showPage('promociones')">🏷️ Promociones</button>
+<button class="sidebar-btn" onclick="showPage('agenda')">📅 Agenda</button>
+<div class="sidebar-section">Administración</div>
+<button class="sidebar-btn" onclick="showPage('mantenimiento')">🔧 Mantenimiento</button>
+<button class="sidebar-btn" onclick="showPage('listados')">📊 Listados / Estadísticas</button>
+<button class="sidebar-btn" onclick="showPage('config')">⚙️ Configuración</button>
+<button class="sidebar-btn" onclick="showPage('correo')">📧 Servicio Correo</button>
+</div>
+<div id="main">
+<!-- MENÚ PRINCIPAL -->
+<div class="page active" id="page-menu">
+<div class="section-title">📋 SELECCIONE SU OPCIÓN</div>
+<div style="margin-bottom:6px;font-size:12px;color:#666">Serie: DNET-237506</div>
+<div class="big-btn-grid cols3" style="margin-bottom:14px">
+<button class="big-btn" onclick="showPage('tpv')"><div class="big-ico">🛒</div>TPV / Punto de Venta</button>
+<button class="big-btn" onclick="showPage('mantenimiento')"><div class="big-ico">🔧</div>Mantenimiento</button>
+<button class="big-btn" onclick="showPage('listados')"><div class="big-ico">📊</div>Listados</button>
+<button class="big-btn" onclick="showPage('caja')"><div class="big-ico">💰</div>Caja / Ventas</button>
+<button class="big-btn" onclick="showPage('estadisticas')"><div class="big-ico">📈</div>Estadísticas</button>
+<button class="big-btn" onclick="showPage('agenda')"><div class="big-ico">📅</div>Agenda</button>
+<button class="big-btn" onclick="showPage('config')"><div class="big-ico">⚙️</div>Configuración</button>
+<button class="big-btn" onclick="showPage('stock')"><div class="big-ico">📦</div>Stock</button>
+<button class="big-btn" onclick="showPage('niveles')"><div class="big-ico">🔐</div>Niveles de Acceso</button>
+<button class="big-btn" onclick="showPage('deudas')"><div class="big-ico">💲</div>Clientes con Deuda</button>
+<button class="big-btn" onclick="showPage('acerca')"><div class="big-ico">ℹ️</div>Acerca de...</button>
+<button class="big-btn" onclick="showPage('promociones')"><div class="big-ico">🏷️</div>Promociones</button>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+<button class="btn btn-blue btn-lg" onclick="showPage('tpv')">🛒 Comprar</button>
+<button class="btn btn-green btn-lg" onclick="showPage('login')">🔑 Registrar</button>
+<button class="btn btn-red btn-lg" onclick="window.close()">🚪 Salir</button>
+<button class="btn btn-lg">🤖 Ayuda IA</button>
+<span style="margin-left:14px;font-size:13px">🕐 <span id="clock">00:00</span></span>
+</div>
+</div>
+<!-- TPV -->
+<div class="page" id="page-tpv">
+<div class="tpv-topbar">
+<div class="tpv-info"><span>📅 <span id="tpvDate"></span></span><span>🕐 <span id="tpvTime"></span></span><span>👤 cristian pulupa</span><span style="color:#666">Dolar = 0.00</span></div>
+<div class="tpv-btns">
+<button class="btn btn-blue btn-sm" onclick="resetTPV()">🆕 Nueva Venta <small>F1</small></button>
+<button class="btn btn-sm" onclick="showPage('caja')">🔄 Cambiar Empleado <small>F2</small></button>
+<button class="btn btn-sm">📋 Ventas Activas <small>F3</small></button>
+</div>
+</div>
+<div class="tpv-mode">⚠️ Ventas en modo Código de Barras</div>
+<div class="tpv-layout">
+<div class="tpv-left">
+<div class="tpv-client-bar">
+<strong>Cliente:</strong> <input type="text" id="tpvClientSearch" placeholder="Buscar cliente..." style="max-width:200px">
+<button class="btn btn-sm">+</button> <button class="btn btn-sm" onclick="alert('Añadir nuevo cliente')">Nuevo Cliente</button>
+<span style="margin-left:auto;font-weight:600;color:var(--blue)">Cliente Genérico</span>
+</div>
+<div class="tpv-cats" id="tpvCats"></div>
+<div class="tpv-products" id="tpvProducts"></div>
+<div class="tpv-code-bar">
+<label>Código:</label> <input type="text" id="tpvCodeInput" placeholder="Escanear o escribir código de producto..." onkeydown="if(event.key==='Enter')addTPVByCode()">
+<span class="shortcut">F6 Buscar &nbsp; F5 Código</span>
+</div>
+</div>
+<div class="tpv-right">
+<div class="tpv-ticket-area">
+<h3>🧾 Detalle de Venta Actual</h3>
+<div style="overflow-y:auto;flex:1"><table class="tpv-ticket-table"><thead><tr><th>Descripción</th><th>Precio</th><th>Desc</th><th>Cant.</th><th>Total</th><th>Código</th><th></th></tr></thead><tbody id="tpvTicketBody"></tbody></table></div>
+<div id="tpvEmptyMsg" style="text-align:center;padding:30px;color:#999">Carrito vacío — Añade productos</div>
+</div>
+<div class="tpv-total-display">TOTAL: <span id="tpvTotal">0,00 €</span></div>
+<div class="tpv-actions">
+<button class="tpv-act-btn" onclick="clearTPVTicket()">🗑️ Borrar</button>
+<button class="tpv-act-btn">↩️ Devoluciones</button>
+<button class="tpv-act-btn">🖨️ Reimprimir</button>
+<button class="tpv-act-btn">⚙️ Opciones Caja</button>
+<button class="tpv-act-btn">🔓 Abrir Cajetín</button>
+<button class="tpv-act-btn">🎁 Tarjeta Regalo</button>
+<button class="tpv-act-btn">🤖 Ayuda IA</button>
+<button class="tpv-act-btn btn-green" onclick="finalizarVenta()" style="background:linear-gradient(to bottom,#5dae4f,#4a9b3f);color:#fff;font-weight:700">💳 Cobrar</button>
+</div>
+<div class="tpv-footer">
+<span>Último producto: <span id="tpvLastProduct">—</span></span>
+<span>Cantidad: <span id="tpvQty">0</span></span>
+<span>T. Artículos: <span id="tpvItems">0</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- CAJA -->
+<div class="page" id="page-caja">
+<div class="section-title">💰 Caja</div>
+<div class="section-subtitle">Seleccione el Empleado</div>
+<div class="employee-grid" id="empGrid">
+<div class="employee-card" onclick="selectEmp(this,'Cristian P.')"><div class="emp-avatar" style="background:#e74c3c">CP</div><div class="emp-name">Cristian P.</div></div>
+<div class="employee-card" onclick="selectEmp(this,'Eva P.')"><div class="emp-avatar" style="background:#f39c12">EP</div><div class="emp-name">Eva P.</div></div>
+<div class="employee-card" onclick="selectEmp(this,'Jose G.')"><div class="emp-avatar" style="background:#2ecc71">JG</div><div class="emp-name">Jose G.</div></div>
+<div class="employee-card" onclick="selectEmp(this,'Maria R.')"><div class="emp-avatar" style="background:#3498db">MR</div><div class="emp-name">Maria R.</div></div>
+</div>
+<div style="margin:8px 0" id="empSelected"></div>
+<div class="form-row">
+<div class="form-group"><label>Clave de Empleado</label><input type="password" class="form-input" style="background:#fffde6;border:2px solid #d4c030;max-width:200px" placeholder="••••••"></div>
+<div class="form-group" style="align-self:flex-end"><button class="btn btn-green btn-lg" onclick="showPage('tpv');alert('✅ Acceso concedido. Bienvenido al TPV.')">✓ Aceptar</button></div>
+</div>
+</div>
+<!-- LOGIN -->
+<div class="page" id="page-login">
+<div class="section-title">🔑 SELECCIONE EL EMPLEADO</div>
+<div class="login-area">
+<div class="employee-grid" style="justify-content:center">
+<div class="employee-card" style="background:#e74c3c;color:#fff"><div style="font-size:28px">👤</div><div>Cristian Pulupa</div></div>
+<div class="employee-card" style="background:#f39c12;color:#fff"><div style="font-size:28px">👤</div><div>Eva Perez</div></div>
+<div class="employee-card" style="background:#2ecc71;color:#fff"><div style="font-size:28px">👤</div><div>Jose Garcia</div></div>
+<div class="employee-card" style="background:#1abc9c;color:#fff"><div style="font-size:28px">👤</div><div>Maria Rodriguez</div></div>
+</div>
+<label style="font-weight:600">Clave de Empleado</label>
+<input type="password" class="form-input" style="background:#fffde6;border:2px solid #d4c030;max-width:280px;margin-bottom:6px" placeholder="••••••">
+<div style="font-size:10px;color:#888;text-align:right;margin-bottom:6px;cursor:pointer">¿Ha olvidado su contraseña?</div>
+<div style="display:flex;gap:6px">
+<button class="btn btn-green btn-lg" onclick="showPage('tpv');alert('✅ Acceso concedido')">✓ Aceptar</button>
+<button class="btn btn-lg">ℹ️ Ayuda</button>
+<button class="btn btn-orange btn-lg" onclick="showPage('menu')">🔑 Entrar en modo Dirección</button>
+</div>
+</div>
+</div>
+<!-- MANTENIMIENTO -->
+<div class="page" id="page-mantenimiento">
+<div class="section-title">🔧 Mantenimiento</div>
+<div class="big-btn-grid cols3">
+<button class="big-btn" onclick="showPage('mant-clientes')"><div class="big-ico">👥</div>Clientes</button>
+<button class="big-btn" onclick="showPage('mant-proveedores')"><div class="big-ico">🚛</div>Proveedores</button>
+<button class="big-btn" onclick="showPage('mant-empleados')"><div class="big-ico">👷</div>Empleados</button>
+<button class="big-btn" onclick="showPage('mant-secciones')"><div class="big-ico">📂</div>Secciones</button>
+<button class="big-btn" onclick="showPage('mant-productos')"><div class="big-ico">📦</div>Productos</button>
+<button class="big-btn" onclick="showPage('mant-pagos')"><div class="big-ico">💳</div>Formas de Pago</button>
+</div>
+</div>
+<!-- MANT: PRODUCTOS -->
+<div class="page" id="page-mant-productos">
+<div class="section-title">📦 Gestión de Productos</div>
+<div class="cat-panel">
+<div class="form-row">
+<div class="form-group"><label>Nombre</label><input type="text" class="form-input" id="prodName" placeholder="Nombre del producto"></div>
+<div class="form-group"><label>Categoría</label><select class="form-input" id="prodCat"><option>Alimentación</option><option>Bebidas</option><option>Droguería</option><option>Electrónica</option><option>Libros</option><option>Verduras</option><option>Frutas</option><option>Lácteos</option><option>Carnes</option><option>Pescados</option><option>Panadería</option><option>Limpieza</option><option>Otros</option></select></div>
+<div class="form-group"><label>Precio (€)</label><input type="number" class="form-input" id="prodPrice" step="0.01" min="0" value="0.00"></div>
+<div class="form-group"><label>Stock</label><input type="number" class="form-input" id="prodStock" min="0" value="0"></div>
+<div class="form-group"><label>Mínimo</label><input type="number" class="form-input" id="prodMin" min="0" value="5"></div>
+<div class="form-group" style="align-self:flex-end"><button class="btn btn-green" onclick="addProduct()">➕ Añadir</button></div>
+</div>
+</div>
+<table class="data-table"><thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Mínimo</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="prodBody"></tbody></table>
+</div>
+<!-- MANT: CLIENTES -->
+<div class="page" id="page-mant-clientes">
+<div class="section-title">👥 Gestión de Clientes</div>
+<div class="cat-panel">
+<div class="form-row">
+<div class="form-group"><label>Nombre</label><input type="text" class="form-input" id="cliName" placeholder="Nombre del cliente"></div>
+<div class="form-group"><label>Email</label><input type="email" class="form-input" id="cliEmail" placeholder="email@ejemplo.com"></div>
+<div class="form-group"><label>Teléfono</label><input type="text" class="form-input" id="cliPhone" placeholder="+34 6XX XXX XXX"></div>
+<div class="form-group" style="align-self:flex-end"><button class="btn btn-green" onclick="addClient()">➕ Añadir</button></div>
+</div>
+</div>
+<table class="data-table"><thead><tr><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Acción</th></tr></thead><tbody id="cliBody"></tbody></table>
+</div>
+<!-- MANT: PROVEEDORES -->
+<div class="page" id="page-mant-proveedores">
+<div class="section-title">🚛 Gestión de Proveedores</div>
+<div class="cat-panel">
+<div class="form-row">
+<div class="form-group"><label>Nombre</label><input type="text" class="form-input" id="provName" placeholder="Nombre del proveedor"></div>
+<div class="form-group"><label>Contacto</label><input type="text" class="form-input" id="provContact" placeholder="Persona de contacto"></div>
+<div class="form-group"><label>Teléfono</label><input type="text" class="form-input" id="provPhone" placeholder="+34 9XX XXX XXX"></div>
+<div class="form-group" style="align-self:flex-end"><button class="btn btn-green" onclick="addProv()">➕ Añadir</button></div>
+</div>
+</div>
+<table class="data-table"><thead><tr><th>Proveedor</th><th>Contacto</th><th>Teléfono</th><th>Acción</th></tr></thead><tbody id="provBody"></tbody></table>
+</div>
+<!-- MANT: EMPLEADOS -->
+<div class="page" id="page-mant-empleados">
+<div class="section-title">👷 Gestión de Empleados</div>
+<div class="cat-panel">
+<div class="form-row">
+<div class="form-group"><label>Nombre</label><input type="text" class="form-input" id="empName" placeholder="Nombre completo"></div>
+<div class="form-group"><label>Rol</label><select class="form-input" id="empRol"><option>Empleado</option><option>Director</option><option>Cajero/a</option></select></div>
+<div class="form-group"><label>Clave</label><input type="text" class="form-input" id="empKey" placeholder="Contraseña"></div>
+<div class="form-group" style="align-self:flex-end"><button class="btn btn-green" onclick="addEmp()">➕ Añadir</button></div>
+</div>
+</div>
+<table class="data-table"><thead><tr><th>Nombre</th><th>Rol</th><th>Acción</th></tr></thead><tbody id="empBody"></tbody></table>
+</div>
+<!-- MANT: SECCIONES -->
+<div class="page" id="page-mant-secciones">
+<div class="section-title">📂 Gestión de Secciones</div>
+<div class="cat-panel">
+<div class="form-row">
+<div class="form-group"><label>Nombre de Sección</label><input type="text" class="form-input" id="secName" placeholder="Ej: Carnicería, Panadería..."></div>
+<div class="form-group" style="align-self:flex-end"><button class="btn btn-green" onclick="addSection()">➕ Añadir</button></div>
+</div>
+</div>
+<table class="data-table"><thead><tr><th>Sección</th><th>Acción</th></tr></thead><tbody id="secBody"></tbody></table>
+</div>
+<!-- MANT: FORMAS DE PAGO -->
+<div class="page" id="page-mant-pagos">
+<div class="section-title">💳 Formas de Pago</div>
+<div class="cat-panel">
+<div class="form-row">
+<div class="form-group"><label>Nombre</label><input type="text" class="form-input" id="pagoName" placeholder="Ej: Tarjeta, Efectivo..."></div>
+<div class="form-group" style="align-self:flex-end"><button class="btn btn-green" onclick="addPago()">➕ Añadir</button></div>
+</div>
+</div>
+<table class="data-table"><thead><tr><th>Forma de Pago</th><th>Acción</th></tr></thead><tbody id="pagoBody"></tbody></table>
+</div>
+<!-- STOCK -->
+<div class="page" id="page-stock">
+<div class="section-title">📦 Stock</div>
+<div class="big-btn-grid cols3">
+<button class="big-btn"><div class="big-ico">📝</div>Pedidos a Proveedor</button>
+<button class="big-btn"><div class="big-ico">📥</div>Entrada de Stock</button>
+<button class="big-btn"><div class="big-ico">🔄</div>Regularización</button>
+<button class="big-btn" onclick="showPage('mant-productos')"><div class="big-ico">📋</div>Inventario</button>
+<button class="big-btn" onclick="lowStockAlert()"><div class="big-ico">⚠️</div>Bajo Mínimo</button>
+<button class="big-btn"><div class="big-ico">📜</div>Movimientos</button>
+<button class="big-btn"><div class="big-ico">↩️</div>Devolución</button>
+<button class="big-btn"><div class="big-ico">🖨️</div>Listados</button>
+</div>
+</div>
+<!-- CLIENTES CON DEUDA -->
+<div class="page" id="page-deudas">
+<div class="section-title">💲 Clientes con Deuda</div>
+<div class="section-subtitle">Relación de clientes con deuda</div>
+<div style="margin-bottom:8px"><input type="text" class="form-input" placeholder="Buscar clientes por nombre" oninput="filterDeudas(this.value)" style="max-width:350px"></div>
+<table class="data-table"><thead><tr><th>Factura</th><th>Cliente</th><th>Fecha</th><th>Deuda (€)</th><th>Pagado (€)</th><th>Enviar</th></tr></thead><tbody id="deudaBody"></tbody></table>
+<div style="margin-top:6px;display:flex;gap:6px"><button class="btn">📋 Ver Todos</button><button class="btn">📜 Histórico</button></div>
+</div>
+<!-- PROMOCIONES -->
+<div class="page" id="page-promociones">
+<div class="section-title">🏷️ Promociones y Vales descuento</div>
+<div class="big-btn-grid cols3">
+<button class="big-btn"><div class="big-ico">🏷️</div>Productos con descuento</button>
+<button class="big-btn"><div class="big-ico">🎁</div>Productos más regalo</button>
+<button class="big-btn"><div class="big-ico">🎫</div>Vales descuento</button>
+<button class="big-btn"><div class="big-ico">💲</div>Gestión de Tarifas</button>
+<button class="big-btn"><div class="big-ico">2️⃣</div>Promoción 2x1</button>
+<button class="big-btn"><div class="big-ico">3️⃣</div>Promoción 3x2</button>
+</div>
+</div>
+<!-- AGENDA -->
+<div class="page" id="page-agenda">
+<div class="section-title">📅 Agenda</div>
+<div class="big-btn-grid cols2">
+<button class="big-btn"><div class="big-ico">📅</div>Agenda = Horas / Servicios Libres</button>
+<button class="big-btn"><div class="big-ico">⚙️</div>Configuración de Agenda</button>
+<button class="big-btn"><div class="big-ico">🚫</div>Empleados no disponibles</button>
+<button class="big-btn"><div class="big-ico">📱</div>Sincronizar con Android</button>
+</div>
+</div>
+<!-- LISTADOS -->
+<div class="page" id="page-listados">
+<div class="section-title">📊 Listados - Estadísticas</div>
+<div class="big-btn-grid cols2" style="max-width:500px">
+<button class="big-btn" onclick="showPage('estadisticas')"><div class="big-ico">💰</div>Listados de Ventas</button>
+<button class="big-btn"><div class="big-ico">📋</div>Listados Generales</button>
+<button class="big-btn"><div class="big-ico">📈</div>Informes y estadísticas</button>
+<button class="big-btn"><div class="big-ico">📦</div>Movimientos productos</button>
+<button class="big-btn"><div class="big-ico">📑</div>Listado Varios</button>
+</div>
+</div>
+<!-- ESTADÍSTICAS -->
+<div class="page" id="page-estadisticas">
+<div class="section-title">📈 Gráficos</div>
+<div style="margin-bottom:10px"><strong>Gráficos de Ventas</strong></div>
+<div class="big-btn-grid cols2" style="margin-bottom:12px">
+<button class="big-btn big-btn-sm"><div class="big-ico">📊</div>Ventas X Días</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">📈</div>Ventas X Meses / Años</button>
+</div>
+<div style="margin-bottom:10px"><strong>Ventas X Empleados</strong></div>
+<div class="big-btn-grid cols2" style="margin-bottom:12px">
+<button class="big-btn big-btn-sm"><div class="big-ico">👤</div>Ventas X Empleados</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">👤</div>Ventas de un Empleado</button>
+</div>
+<div style="margin-bottom:10px"><strong>Ventas X otros parámetros</strong></div>
+<div class="big-btn-grid cols2">
+<button class="big-btn big-btn-sm"><div class="big-ico">📂</div>Ventas X Secciones</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">💳</div>Ventas X Formas de Pago</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">📊</div>Valor medio tickets</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">📦</div>Totales por productos</button>
+</div>
+</div>
+<!-- CONFIGURACIÓN -->
+<div class="page" id="page-config">
+<div class="section-title">⚙️ Configuración</div>
+<div style="display:flex;gap:4px;margin-bottom:12px"><button class="btn btn-blue">Generales</button><button class="btn">Importar Datos</button><button class="btn">Otros</button></div>
+<div style="display:flex;gap:16px;flex-wrap:wrap">
+<div class="cat-panel" style="flex:1;min-width:260px">
+<h3>Datos de su Empresa</h3>
+<div class="form-row"><div class="form-group"><label>Nombre</label><input class="form-input" value="papasmix"></div><div class="form-group"><label>Dirección</label><input class="form-input" placeholder="Calle, número"></div></div>
+<div class="form-row"><div class="form-group"><label>Población</label><input class="form-input" placeholder="Madrid"></div><div class="form-group"><label>Provincia</label><input class="form-input" placeholder="Madrid"></div></div>
+<div class="form-row"><div class="form-group"><label>C.P.</label><input class="form-input" style="max-width:70px"></div><div class="form-group"><label>CIF/NIF</label><input class="form-input" style="max-width:130px"></div></div>
+<div class="form-row"><div class="form-group"><label>Teléfono</label><input class="form-input"></div><div class="form-group"><label>Email</label><input class="form-input"></div></div>
+<div style="margin-top:6px"><strong>Logotipo</strong></div>
+<div style="display:flex;gap:6px;margin-top:4px"><button class="btn">Quitar Imagen</button><button class="btn">Añadir Imagen</button></div>
+</div>
+<div class="cat-panel" style="flex:1;min-width:260px">
+<h3>Preferencias</h3>
+<div style="margin-bottom:8px"><strong>¿Qué entrega a su cliente?</strong><br><label><input type="radio" name="doc" checked> Tickets</label><label style="margin-left:14px"><input type="radio" name="doc"> Facturas</label></div>
+<div style="margin-bottom:8px"><strong>Ventas con...</strong><br><label><input type="radio" name="imp" checked> Impuesto Incluido</label><br><label><input type="radio" name="imp"> Impuesto No Incluido</label></div>
+<div style="margin-bottom:8px"><strong>Gama de colores</strong><div class="color-grid" style="margin-top:4px">
+<div class="color-swatch selected" style="background:#ccd6dd" onclick="changeBg('#ccd6dd',this)"></div>
+<div class="color-swatch" style="background:#d5e8d4" onclick="changeBg('#d5e8d4',this)"></div>
+<div class="color-swatch" style="background:#dae8fc" onclick="changeBg('#dae8fc',this)"></div>
+<div class="color-swatch" style="background:#fff2cc" onclick="changeBg('#fff2cc',this)"></div>
+<div class="color-swatch" style="background:#f8cecc" onclick="changeBg('#f8cecc',this)"></div>
+<div class="color-swatch" style="background:#e1d5e7" onclick="changeBg('#e1d5e7',this)"></div>
+<div class="color-swatch" style="background:#d5e8e4" onclick="changeBg('#d5e8e4',this)"></div>
+<div class="color-swatch" style="background:#ffe6cc" onclick="changeBg('#ffe6cc',this)"></div>
+<div class="color-swatch" style="background:#f5f5f5" onclick="changeBg('#f5f5f5',this)"></div>
+<div class="color-swatch" style="background:#e0e0e0" onclick="changeBg('#e0e0e0',this)"></div>
+<div class="color-swatch" style="background:#bde0fe" onclick="changeBg('#bde0fe',this)"></div>
+<div class="color-swatch" style="background:#c1e1c1" onclick="changeBg('#c1e1c1',this)"></div>
+<div class="color-swatch" style="background:#fdfd96" onclick="changeBg('#fdfd96',this)"></div>
+<div class="color-swatch" style="background:#ffcccb" onclick="changeBg('#ffcccb',this)"></div>
+<div class="color-swatch" style="background:#d8bfd8" onclick="changeBg('#d8bfd8',this)"></div>
+<div class="color-swatch" style="background:#c4dff6" onclick="changeBg('#c4dff6',this)"></div>
+</div></div>
+<label><input type="checkbox" checked> Activar Animaciones</label>
+</div>
+</div>
+</div>
+<!-- NIVELES DE ACCESO -->
+<div class="page" id="page-niveles">
+<div class="section-title">🔐 Niveles de Acceso</div>
+<table class="data-table"><thead><tr><th>Usuario</th><th>Rol</th><th>Permisos</th><th>Acción</th></tr></thead>
+<tbody><tr><td>Cristian Pulupa</td><td>Director</td><td>Todos</td><td><button class="btn">Editar</button></td></tr><tr><td>Eva Perez</td><td>Empleado</td><td>Caja, Stock</td><td><button class="btn">Editar</button></td></tr><tr><td>Jose Garcia</td><td>Empleado</td><td>Caja</td><td><button class="btn">Editar</button></td></tr><tr><td>Maria Rodriguez</td><td>Empleado</td><td>Caja, Agenda</td><td><button class="btn">Editar</button></td></tr></tbody></table>
+</div>
+<!-- ACERCA DE -->
+<div class="page" id="page-acerca">
+<div class="section-title">ℹ️ Acerca de papasmix</div>
+<div class="cat-panel"><p><strong>papasmix v3.2</strong></p><p>Sistema de gestión para supermercados</p><p>Desarrollado por <strong>Solvermedia</strong></p><p>www.solvermedia.com</p><p>Madrid - España</p><p>📞 601 234 567 / 910 876 543</p><p style="margin-top:8px">Serie: DNET-237506</p></div>
+</div>
+<!-- SERVICIO CORREO -->
+<div class="page" id="page-correo">
+<div class="section-title">📧 Servicio Correo</div>
+<div style="display:flex;gap:16px;flex-wrap:wrap">
+<div style="flex:1;min-width:180px"><div class="big-btn-grid" style="grid-template-columns:1fr">
+<button class="big-btn big-btn-sm"><div class="big-ico">✅</div>Activar Servicio</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">📤</div>Envío Puntual</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">📋</div>Historial Envíos</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">📊</div>Gráfica de Envíos</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">⚙️</div>Envíos automáticos</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">🎂</div>Email Cumpleaños</button>
+</div></div>
+<div style="flex:1;min-width:180px"><div class="big-btn-grid" style="grid-template-columns:1fr">
+<button class="big-btn big-btn-sm"><div class="big-ico">📝</div>Crear Plantillas</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">📢</div>Envío Promoción</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">🛒</div>Comprar</button>
+<button class="big-btn big-btn-sm"><div class="big-ico">💰</div>Actualizar Saldo</button>
+</div></div>
+</div>
+</div>
+</div><!-- /main -->
+</div><!-- /layout -->
+<!-- BARRA INFERIOR -->
+<div id="bottombar">
+<button class="bb-btn">ℹ️ Ayuda</button>
+<button class="bb-btn" onclick="showPage('config')">💾 Copia de Seguridad</button>
+<button class="bb-btn">↩️ Retiradas</button>
+<button class="bb-btn">💲 Precios</button>
+<button class="bb-btn">📱 Código QR</button>
+<button class="bb-btn">🤖 Ayuda IA</button>
+<button class="bb-btn" style="font-weight:700;background:#f0e0e0" onclick="window.close()">🚪 Salir</button>
+<span style="font-size:12px;color:#555;margin-left:10px">🕐 <span id="bclock">00:00</span></span>
+</div>
+<script>
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+let t=document.getElementById('page-'+id);
+if(t){t.classList.add('active');if(id==='tpv'){renderTPV();updateTPVClock()}}
+document.querySelectorAll('#sidebar .sidebar-btn').forEach(b=>b.classList.remove('active'));
+let sb=document.querySelector(`#sidebar .sidebar-btn[onclick="showPage('${id}')"]`);
+if(sb)sb.classList.add('active');
+}
+function selectEmp(el,name){
+document.querySelectorAll('#empGrid .employee-card').forEach(c=>c.classList.remove('selected'));
+if(el){el.classList.add('selected');document.getElementById('empSelected').textContent='👤 Empleado seleccionado: '+name}
+}
+function changeBg(color,swatch){
+document.body.style.background=color;
+document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
+swatch.classList.add('selected');
+localStorage.setItem('sm_bg',color);
+}
+let productos=JSON.parse(localStorage.getItem('sm_prod'))||[
+{name:'Galletas Príncipe',cat:'Alimentación',price:2.45,stock:50,min:10,code:'1001'},
+{name:'Helados Nestlé',cat:'Alimentación',price:3.90,stock:30,min:8,code:'1002'},
+{name:'Lays Punto de Sal',cat:'Alimentación',price:2.15,stock:40,min:10,code:'1003'},
+{name:'Papas Fritas',cat:'Alimentación',price:1.80,stock:35,min:8,code:'1004'},
+{name:'Arroz 1kg',cat:'Alimentación',price:1.35,stock:60,min:12,code:'1005'},
+{name:'Pasta 500g',cat:'Alimentación',price:0.90,stock:55,min:12,code:'1006'},
+{name:'Aceite de oliva 1L',cat:'Alimentación',price:5.90,stock:20,min:5,code:'1007'},
+{name:'Garbanzos 500g',cat:'Alimentación',price:1.15,stock:42,min:10,code:'1008'},
+{name:'Coca-Cola 2L',cat:'Bebidas',price:2.10,stock:48,min:10,code:'2001'},
+{name:'Zumo de naranja 1L',cat:'Bebidas',price:2.15,stock:40,min:10,code:'2002'},
+{name:'Café molido 250g',cat:'Bebidas',price:3.45,stock:25,min:6,code:'2003'},
+{name:'Leche entera 1L',cat:'Bebidas',price:0.95,stock:50,min:10,code:'2004'},
+{name:'Detergente líquido',cat:'Droguería',price:4.30,stock:18,min:5,code:'3001'},
+{name:'Jabón de manos',cat:'Droguería',price:1.65,stock:30,min:8,code:'3002'},
+{name:'Pilas AA 4ud',cat:'Electrónica',price:3.90,stock:25,min:5,code:'4001'},
+{name:'Cargador USB',cat:'Electrónica',price:8.50,stock:15,min:3,code:'4002'},
+{name:'Libreta A5',cat:'Libros',price:2.50,stock:40,min:8,code:'5001'},
+{name:'Bolígrafo Bic',cat:'Libros',price:0.80,stock:60,min:15,code:'5002'},
+];
+let clientes=JSON.parse(localStorage.getItem('sm_cli'))||[{name:'María López',email:'maria@email.com',phone:'612345678'},{name:'Juan García',email:'juan@email.com',phone:'623456789'}];
+let proveedores=JSON.parse(localStorage.getItem('sm_prov'))||[{name:'Distribuidora Alimentaria',contact:'Carlos Ruiz',phone:'910111222'},{name:'Frutas del Sur',contact:'Ana Martínez',phone:'910333444'}];
+let empleados=JSON.parse(localStorage.getItem('sm_emp'))||[{name:'Cristian Pulupa',rol:'Director',key:'1234'},{name:'Eva Perez',rol:'Empleado',key:'5678'},{name:'Jose Garcia',rol:'Cajero/a',key:'9012'},{name:'Maria Rodriguez',rol:'Empleado',key:'3456'}];
+let secciones=JSON.parse(localStorage.getItem('sm_sec'))||['Carnicería','Panadería','Frutería','Lácteos'];
+let formaspago=JSON.parse(localStorage.getItem('sm_pago'))||['Efectivo','Tarjeta','Transferencia','Bizum'];
+let deudas=JSON.parse(localStorage.getItem('sm_deuda'))||[{factura:'F-2024-001',cliente:'María López',fecha:'15/06/2024',deuda:45.50,pagado:20},{factura:'F-2024-002',cliente:'Juan García',fecha:'18/06/2024',deuda:120.75,pagado:0},{factura:'F-2024-003',cliente:'Laura Sánchez',fecha:'20/06/2024',deuda:67.30,pagado:30}];
+let tpvTicket=[];
+let tpvActiveCat='Alimentación';
+const TPV_CATS=['Alimentación','Bebidas','Droguería','Electrónica','Libros','Otros'];
+function saveAll(){
+localStorage.setItem('sm_prod',JSON.stringify(productos));
+localStorage.setItem('sm_cli',JSON.stringify(clientes));
+localStorage.setItem('sm_prov',JSON.stringify(proveedores));
+localStorage.setItem('sm_emp',JSON.stringify(empleados));
+localStorage.setItem('sm_sec',JSON.stringify(secciones));
+localStorage.setItem('sm_pago',JSON.stringify(formaspago));
+localStorage.setItem('sm_deuda',JSON.stringify(deudas));
+}
+function addProduct(){
+let n=document.getElementById('prodName').value.trim();if(!n)return;
+productos.push({name:n,cat:document.getElementById('prodCat').value,price:parseFloat(document.getElementById('prodPrice').value)||0,stock:parseInt(document.getElementById('prodStock').value)||0,min:parseInt(document.getElementById('prodMin').value)||5,code:''+(productos.length+1).toString().padStart(4,'0')});
+['prodName','prodPrice','prodStock','prodMin'].forEach(id=>document.getElementById(id).value='');
+document.getElementById('prodPrice').value='0.00';document.getElementById('prodStock').value='0';document.getElementById('prodMin').value='5';
+saveAll();renderProductos();
+}
+function removeProduct(idx){productos.splice(idx,1);saveAll();renderProductos()}
+function updateProdStock(idx,d){productos[idx].stock=Math.max(0,productos[idx].stock+d);saveAll();renderProductos()}
+function renderProductos(){
+document.getElementById('prodBody').innerHTML=productos.length?productos.map((p,i)=>{
+let s=p.stock===0?'<span class="badge badge-danger">Agotado</span>':p.stock<=p.min?'<span class="badge badge-warn">Bajo</span>':'<span class="badge badge-ok">OK</span>';
+return`<tr><td><strong>${p.name}</strong></td><td>${p.cat}</td><td>${p.price.toFixed(2)} €</td><td>${p.stock} <button class="btn btn-sm" style="padding:1px 5px" onclick="updateProdStock(${i},1)">+</button> <button class="btn btn-sm" style="padding:1px 5px" onclick="updateProdStock(${i},-1)">−</button></td><td>${p.min}</td><td>${s}</td><td><button class="btn btn-sm" onclick="removeProduct(${i})" style="color:#c00">🗑️</button></td></tr>`
+}).join(''):'<tr><td colspan="7" style="text-align:center;padding:20px">Inventario vacío</td></tr>'
+}
+function addClient(){let n=document.getElementById('cliName').value.trim();if(!n)return;clientes.push({name:n,email:document.getElementById('cliEmail').value,phone:document.getElementById('cliPhone').value});['cliName','cliEmail','cliPhone'].forEach(id=>document.getElementById(id).value='');saveAll();renderClientes()}
+function removeClient(idx){clientes.splice(idx,1);saveAll();renderClientes()}
+function renderClientes(){document.getElementById('cliBody').innerHTML=clientes.length?clientes.map((c,i)=>`<tr><td><strong>${c.name}</strong></td><td>${c.email}</td><td>${c.phone}</td><td><button class="btn btn-sm" onclick="removeClient(${i})" style="color:#c00">🗑️</button></td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;padding:20px">Sin clientes</td></tr>'}
+function addProv(){let n=document.getElementById('provName').value.trim();if(!n)return;proveedores.push({name:n,contact:document.getElementById('provContact').value,phone:document.getElementById('provPhone').value});['provName','provContact','provPhone'].forEach(id=>document.getElementById(id).value='');saveAll();renderProveedores()}
+function removeProv(idx){proveedores.splice(idx,1);saveAll();renderProveedores()}
+function renderProveedores(){document.getElementById('provBody').innerHTML=proveedores.length?proveedores.map((p,i)=>`<tr><td><strong>${p.name}</strong></td><td>${p.contact}</td><td>${p.phone}</td><td><button class="btn btn-sm" onclick="removeProv(${i})" style="color:#c00">🗑️</button></td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;padding:20px">Sin proveedores</td></tr>'}
+function addEmp(){let n=document.getElementById('empName').value.trim();if(!n)return;empleados.push({name:n,rol:document.getElementById('empRol').value,key:document.getElementById('empKey').value});['empName','empKey'].forEach(id=>document.getElementById(id).value='');saveAll();renderEmpleados()}
+function removeEmp(idx){empleados.splice(idx,1);saveAll();renderEmpleados()}
+function renderEmpleados(){document.getElementById('empBody').innerHTML=empleados.length?empleados.map((e,i)=>`<tr><td><strong>${e.name}</strong></td><td>${e.rol}</td><td><button class="btn btn-sm" onclick="removeEmp(${i})" style="color:#c00">🗑️</button></td></tr>`).join(''):'<tr><td colspan="3" style="text-align:center;padding:20px">Sin empleados</td></tr>'}
+function addSection(){let n=document.getElementById('secName').value.trim();if(!n)return;secciones.push(n);document.getElementById('secName').value='';saveAll();renderSecciones()}
+function removeSection(idx){secciones.splice(idx,1);saveAll();renderSecciones()}
+function renderSecciones(){document.getElementById('secBody').innerHTML=secciones.length?secciones.map((s,i)=>`<tr><td><strong>${s}</strong></td><td><button class="btn btn-sm" onclick="removeSection(${i})" style="color:#c00">🗑️</button></td></tr>`).join(''):'<tr><td colspan="2" style="text-align:center;padding:20px">Sin secciones</td></tr>'}
+function addPago(){let n=document.getElementById('pagoName').value.trim();if(!n)return;formaspago.push(n);document.getElementById('pagoName').value='';saveAll();renderPagos()}
+function removePago(idx){formaspago.splice(idx,1);saveAll();renderPagos()}
+function renderPagos(){document.getElementById('pagoBody').innerHTML=formaspago.length?formaspago.map((p,i)=>`<tr><td><strong>${p}</strong></td><td><button class="btn btn-sm" onclick="removePago(${i})" style="color:#c00">🗑️</button></td></tr>`).join(''):'<tr><td colspan="2" style="text-align:center;padding:20px">Sin formas de pago</td></tr>'}
+function renderDeudas(f){let d=f?deudas.filter(r=>r.cliente.toLowerCase().includes(f.toLowerCase())):deudas;document.getElementById('deudaBody').innerHTML=d.length?d.map(r=>`<tr><td>${r.factura}</td><td>${r.cliente}</td><td>${r.fecha}</td><td style="color:#c00;font-weight:700">${r.deuda.toFixed(2)} €</td><td style="color:#080">${r.pagado.toFixed(2)} €</td><td><button class="btn btn-sm">📧</button></td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:20px">Sin deudas</td></tr>'}
+function filterDeudas(v){renderDeudas(v)}
+function renderTPV(){
+document.getElementById('tpvCats').innerHTML=TPV_CATS.map(c=>`<button class="tpv-cat ${tpvActiveCat===c?'active':''}" onclick="tpvActiveCat='${c}';renderTPV()">${c}</button>`).join('');
+let prods=productos.filter(p=>p.cat===tpvActiveCat);
+document.getElementById('tpvProducts').innerHTML=prods.length?prods.map(p=>`<div class="tpv-product" onclick="addToTPVTicket('${p.name}',${p.price},'${p.code||p.name.substring(0,4).toUpperCase()}')"><div class="tpv-pname">${p.name}</div><div class="tpv-pprice">${p.price.toFixed(2)} €</div><div class="tpv-pcode">Cód: ${p.code||'—'}</div></div>`).join(''):'<div style="text-align:center;padding:20px;color:#999;grid-column:1/-1">Sin productos en esta categoría</div>';
+renderTPVTicket();
+}
+function addToTPVTicket(name,price,code){
+let exist=tpvTicket.find(i=>i.code===code);
+if(exist){exist.qty++;exist.total=exist.qty*exist.price}
+else tpvTicket.push({name,price,desc:0,qty:1,total:price,code});
+renderTPVTicket();
+}
+function addTPVByCode(){
+let code=document.getElementById('tpvCodeInput').value.trim();if(!code)return;
+let prod=productos.find(p=>p.code===code);
+if(prod)addToTPVTicket(prod.name,prod.price,code);
+else addToTPVTicket('Producto '+code,(Math.random()*5+1).toFixed(2),code);
+document.getElementById('tpvCodeInput').value='';
+}
+function removeFromTPVTicket(idx){tpvTicket.splice(idx,1);renderTPVTicket()}
+function updateTPVQty(idx,d){tpvTicket[idx].qty=Math.max(1,tpvTicket[idx].qty+d);tpvTicket[idx].total=tpvTicket[idx].qty*tpvTicket[idx].price;renderTPVTicket()}
+function clearTPVTicket(){tpvTicket=[];renderTPVTicket()}
+function resetTPV(){tpvTicket=[];renderTPVTicket();document.getElementById('tpvCodeInput').value='';document.getElementById('tpvCodeInput').focus()}
+function renderTPVTicket(){
+let total=tpvTicket.reduce((s,i)=>s+i.total,0);
+let items=tpvTicket.reduce((s,i)=>s+i.qty,0);
+document.getElementById('tpvTotal').textContent=total.toFixed(2).replace('.',',')+' €';
+document.getElementById('tpvItems').textContent=items;
+document.getElementById('tpvQty').textContent=tpvTicket.length;
+document.getElementById('tpvLastProduct').textContent=tpvTicket.length?tpvTicket[tpvTicket.length-1].name:'—';
+let empty=document.getElementById('tpvEmptyMsg');
+let body=document.getElementById('tpvTicketBody');
+if(!tpvTicket.length){empty.style.display='block';body.innerHTML=''}
+else{empty.style.display='none';body.innerHTML=tpvTicket.map((t,i)=>`<tr><td>${t.name}</td><td>${t.price.toFixed(2)} €</td><td>${t.desc}%</td><td><button class="btn" style="padding:0 4px;font-size:10px" onclick="updateTPVQty(${i},-1)">−</button> ${t.qty} <button class="btn" style="padding:0 4px;font-size:10px" onclick="updateTPVQty(${i},1)">+</button></td><td style="font-weight:700">${t.total.toFixed(2)} €</td><td>${t.code}</td><td><button class="del-btn" onclick="removeFromTPVTicket(${i})">✕</button></td></tr>`).join('')}
+}
+function finalizarVenta(){
+if(!tpvTicket.length){alert('⚠️ No hay productos en la venta');return}
+let total=tpvTicket.reduce((s,i)=>s+i.total,0);
+let items=tpvTicket.reduce((s,i)=>s+i.qty,0);
+alert('✅ VENTA FINALIZADA\n\n🧾 Total: '+total.toFixed(2)+' €\n📦 Artículos: '+items+'\n\n💳 Seleccione forma de pago:\n1. Efectivo\n2. Tarjeta\n3. Transferencia\n4. Bizum');
+tpvTicket.forEach(t=>{let p=productos.find(x=>x.name===t.name);if(p)p.stock=Math.max(0,p.stock-t.qty)});
+tpvTicket=[];saveAll();renderTPVTicket();renderProductos();
+}
+function updateTPVClock(){
+let now=new Date();
+document.getElementById('tpvDate').textContent=now.toLocaleDateString('es-ES');
+document.getElementById('tpvTime').textContent=now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+}
+function lowStockAlert(){
+let low=productos.filter(p=>p.stock<=p.min);
+if(!low.length){alert('✅ Todo el inventario tiene stock suficiente');return}
+let msg='⚠️ PRODUCTOS BAJO MÍNIMO\n\n';low.forEach(p=>msg+=`${p.stock===0?'🔴':'🟡'} ${p.name}: ${p.stock} uds (mín: ${p.min})\n`);alert(msg)
+}
+function updateClock(){
+let now=new Date();let t=now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+document.getElementById('clock').textContent=t;document.getElementById('bclock').textContent=t;
+}
+setInterval(updateClock,1000);
+document.addEventListener('keydown',function(e){
+if(e.key==='F1'){e.preventDefault();if(document.getElementById('page-tpv').classList.contains('active'))resetTPV()}
+if(e.key==='F2'){e.preventDefault();showPage('caja')}
+});
+(function init(){
+let sb=localStorage.getItem('sm_bg');if(sb)document.body.style.background=sb;
+updateClock();renderProductos();renderClientes();renderProveedores();renderEmpleados();renderSecciones();renderPagos();renderDeudas();
+})();
+</script>
+</body>
+</html>
